@@ -213,7 +213,7 @@ const RowingApp = (function() {
                 <input type="number" class="input-fcm" id="new-fcm" value="120" min="0" max="999" aria-label="FCM">
             </td>
             <td class="col-fcmax">
-                <input type="number" class="input-fcmax" id="new-fcmax" min="0" max="999" placeholder="000" aria-label="FCMax">
+                <input type="number" class="input-fcmax" id="new-fcmax" min="0" max="999" placeholder="" aria-label="FCMax">
             </td>
             <td class="col-actions">
                 <div class="row-actions">
@@ -287,8 +287,9 @@ const RowingApp = (function() {
             return;
         }
 
-        // Convert date to ISO
-        data.date = parseDateInput(data.date);
+        // Convert date to ISO (fallback to today if empty/invalid)
+        const parsedDate = parseDateInput(data.date);
+        data.date = parsedDate || new Date().toISOString();
 
         try {
             await RowingDB.createSession(data);
@@ -351,7 +352,7 @@ const RowingApp = (function() {
                     <input type="number" class="input-fcm" id="edit-fcm" value="${session.fcm || 0}" min="0" max="999" aria-label="FCM">
                 </td>
                 <td class="col-fcmax">
-                    <input type="number" class="input-fcmax" id="edit-fcmax" value="${session.fcmax || ''}" min="0" max="999" aria-label="FCMax">
+                    <input type="number" class="input-fcmax" id="edit-fcmax" value="${session.fcmax || ''}" min="0" max="999" placeholder="" aria-label="FCMax">
                 </td>
                 <td class="col-actions">
                     <div class="row-actions">
@@ -426,7 +427,8 @@ const RowingApp = (function() {
 
         try {
             const session = await RowingDB.getSession(sessionId);
-            session.date = parseDateInput(data.date);
+            const parsedDate = parseDateInput(data.date);
+            session.date = parsedDate || session.date || new Date().toISOString();
             session.temps = data.temps;
             session.tp500 = data.tp500;
             session.distance = data.distance;

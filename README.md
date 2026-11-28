@@ -357,13 +357,18 @@ En cas de problème de cache sur Safari :
 ## Historique des versions
 
 ### Version 1.1 (Novembre 2026)
+
+**Nouvelles fonctionnalités** :
 - **Nouvelle colonne "Tp Moy /500m"** : temps moyen aux 500 mètres au format M:SS, insérée entre Temps et Distance
 - **Agrégation par date** : les séances de même date sont fusionnées en un seul point dans le graphique et les statistiques (distances additionnées, cadence/FCM/FCMax/tp500 moyennées)
-- **Aucun champ obligatoire** : tous les champs peuvent être laissés vides ; les séances incomplètes sont ignorées dans les statistiques correspondantes
-- **Saisie date améliorée** : seuls les chiffres sont saisis, les `/` s'insèrent automatiquement
-- **Sélection au focus** : cliquer dans un champ numérique sélectionne la valeur existante (pas besoin d'effacer manuellement la valeur par défaut)
 - Tp Moy /500m moyen ajouté au tableau de bord statistiques
 - Export CSV et Markdown mis à jour avec la colonne Tp Moy /500m
+
+**Améliorations de la saisie** :
+- **Aucun champ obligatoire** : tous les champs (y compris Distance, FCM, FCMax) peuvent être laissés vides ou à zéro. La ligne est enregistrée normalement ; les séances avec données manquantes sont simplement ignorées dans les statistiques correspondantes du dashboard
+- **Saisie date améliorée** : seuls les chiffres sont saisis, les `/` s'insèrent automatiquement (pas besoin de taper les séparateurs)
+- **Sélection au focus** : cliquer dans un champ numérique (Cadence, FCM, etc.) sélectionne la valeur existante — il suffit de taper la nouvelle valeur sans effacer manuellement l'ancienne
+- **Date fallback** : si la date est vide ou invalide, la date du jour est automatiquement utilisée
 - Service Worker : cache incrémenté en v2
 
 **Fichiers modifiés** : `index.html`, `app.js`, `db.js`, `exporter.js`, `styles.css`, `sw.js`, `README.md`
