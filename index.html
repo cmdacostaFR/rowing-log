@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rowing Log">
+    <meta name="theme-color" content="#0077b6">
+    <meta name="description" content="Suivi des entraînements de rameur en salle">
+
+    <title>Rowing Log</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <button id="btn-back" class="btn-icon hidden" aria-label="Retour">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </button>
+            <h1 id="header-title">Rowing Log</h1>
+        </div>
+        <div class="header-right">
+            <button id="btn-stats" class="btn-icon" aria-label="Statistiques" title="Statistiques">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                </svg>
+            </button>
+            <button id="btn-settings" class="btn-icon" aria-label="Paramètres" title="Paramètres">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+        <!-- Vue Liste des séances -->
+        <section id="view-list" class="view active">
+            <div class="list-header">
+                <div class="results-count" id="results-count"></div>
+                <button class="btn-primary btn-add" id="btn-new-session">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                    </svg>
+                    <span class="btn-add-text">Nouvel entraînement</span>
+                    <span class="btn-add-icon">+</span>
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table class="sessions-table" id="sessions-table">
+                    <thead>
+                        <tr>
+                            <th class="col-date">Date</th>
+                            <th class="col-temps">Temps<span class="unit">(min)</span></th>
+                            <th class="col-distance">Distance<span class="unit">(m)</span></th>
+                            <th class="col-cadence">Cadence<span class="unit">(cpm)</span></th>
+                            <th class="col-fcm">FCM<span class="unit">(bpm)</span></th>
+                            <th class="col-fcmax">FCMax<span class="unit">(bpm)</span></th>
+                            <th class="col-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessions-body">
+                        <!-- Sessions will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state hidden" id="empty-state">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" width="64" height="64">
+                        <path fill="currentColor" opacity="0.3" d="M15 5H5v14h14V9h-4V5zM7 7h6v2H7V7zm10 10H7v-2h10v2zm0-4H7v-2h10v2z"/>
+                        <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/>
+                    </svg>
+                </div>
+                <h2>Aucune séance enregistrée</h2>
+                <p>Commencez par ajouter votre premier entraînement</p>
+                <button class="btn-primary" id="btn-add-empty">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                    </svg>
+                    Nouvel entraînement
+                </button>
+            </div>
+        </section>
+
+        <!-- Vue Statistiques -->
+        <section id="view-stats" class="view hidden">
+            <div class="stats-container">
+                <h2>Vue d'ensemble</h2>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card stat-primary">
+                        <span class="stat-value" id="stat-total">0</span>
+                        <span class="stat-label">Séances</span>
+                    </div>
+                    <div class="stat-card stat-primary">
+                        <span class="stat-value" id="stat-distance">0 km</span>
+                        <span class="stat-label">Distance totale</span>
+                    </div>
+                    <div class="stat-card stat-primary">
+                        <span class="stat-value" id="stat-temps">0h 0min</span>
+                        <span class="stat-label">Temps total</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-dist-moy">0 m</span>
+                        <span class="stat-label">Distance moyenne</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-temps-moy">0 min</span>
+                        <span class="stat-label">Temps moyen</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-vitesse">0 m/min</span>
+                        <span class="stat-label">Vitesse moyenne</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-cadence">0</span>
+                        <span class="stat-label">Cadence moyenne</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-fcm">0</span>
+                        <span class="stat-label">FCM moyenne</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-fcmax">0</span>
+                        <span class="stat-label">FCMax moyenne</span>
+                    </div>
+                </div>
+
+                <h2>Records personnels</h2>
+                <div class="records-grid">
+                    <div class="stat-card stat-record">
+                        <span class="stat-value" id="stat-best-dist">0 m</span>
+                        <span class="stat-label">Meilleure distance</span>
+                    </div>
+                    <div class="stat-card stat-record">
+                        <span class="stat-value" id="stat-best-temps">0 min</span>
+                        <span class="stat-label">Plus longue séance</span>
+                    </div>
+                </div>
+
+                <h2>Progression (30 derniers jours)</h2>
+                <div class="chart-placeholder" id="chart-container">
+                    <canvas id="chart-progression"></canvas>
+                    <p class="chart-empty hidden" id="chart-empty">Pas assez de données pour afficher le graphique</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vue Paramètres -->
+        <section id="view-settings" class="view hidden">
+            <div class="settings-container">
+                <h2>Import / Export</h2>
+
+                <div class="setting-card highlight-card">
+                    <h3>Restaurer une sauvegarde</h3>
+                    <p>Importez un fichier de sauvegarde Rowing Log (.json)</p>
+                    <input type="file" id="input-import-backup" accept=".json,.md" hidden>
+                    <button class="btn-primary" id="btn-import-backup">Restaurer une sauvegarde</button>
+                </div>
+
+                <div class="setting-card">
+                    <h3>Exporter en CSV</h3>
+                    <p>Téléchargez vos séances au format CSV pour Excel / Google Sheets</p>
+                    <button class="btn-secondary" id="btn-export-csv">Exporter CSV</button>
+                </div>
+
+                <div class="setting-card">
+                    <h3>Exporter en Markdown</h3>
+                    <p>Téléchargez toute votre collection (statistiques + séances)</p>
+                    <button class="btn-secondary" id="btn-export-md">Exporter Markdown</button>
+                </div>
+
+                <div class="setting-card">
+                    <h3>Exporter sauvegarde JSON</h3>
+                    <p>Sauvegarde complète pour restauration ultérieure</p>
+                    <button class="btn-primary" id="btn-export-json">Exporter JSON</button>
+                </div>
+
+                <h2>Statistiques</h2>
+                <div class="stats-grid stats-mini">
+                    <div class="stat-card">
+                        <span class="stat-value" id="settings-stat-total">0</span>
+                        <span class="stat-label">Séances</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="settings-stat-distance">0 km</span>
+                        <span class="stat-label">Distance totale</span>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Rappel</strong>
+                    <p>Vos données sont stockées localement dans votre navigateur. Pensez à exporter régulièrement pour ne pas les perdre.</p>
+                </div>
+
+                <h2>Administration</h2>
+                <div class="setting-card danger-card">
+                    <h3>Réinitialiser toutes les données</h3>
+                    <p>Supprimer TOUTES les séances d'entraînement. Cette action est irréversible.</p>
+                    <button class="btn-danger" id="btn-clear-all">Tout supprimer</button>
+                </div>
+
+                <p class="about-text">Rowing Log v1.0 — Application PWA de suivi d'entraînement de rameur. Toutes vos données restent 100% locales.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Confirm -->
+    <div id="modal-confirm" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="confirm-title">Confirmer</h3>
+            <p id="confirm-message">Êtes-vous sûr ?</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" id="btn-confirm-cancel">Annuler</button>
+                <button class="btn-danger" id="btn-confirm-ok">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="exporter.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Register Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

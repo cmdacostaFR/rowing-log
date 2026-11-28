@@ -1,0 +1,358 @@
+# Rowing Log — Application PWA de suivi d'entraînement rameur
+
+Application web progressive pour suivre vos séances d'entraînement de rameur en salle.
+Enregistrez vos performances, suivez votre progression et exportez vos données.
+
+## Caractéristiques principales
+
+- **100% local** : aucune connexion serveur requise, toutes les données restent dans votre navigateur (IndexedDB)
+- **Saisie rapide en tableau** : ajout de séances directement en ligne avec valeurs par défaut
+- **6 colonnes ajustées** : Date, Temps, Distance, Cadence, FCM, FCMax
+- **Statistiques automatiques** : totaux, moyennes, records personnels, graphique de progression
+- **Export multi-format** : CSV (pour Excel/Google Sheets), Markdown (documentation), JSON (sauvegarde)
+- **Import / restauration** : réimportez une sauvegarde JSON pour récupérer toutes vos données
+- **Thème sport adaptatif** : mode clair/sombre automatique avec palette bleu sportif
+- **Responsive mobile-first** : optimisé pour iPhone Safari, Android et desktop
+- **Installation PWA** : installable sur l'écran d'accueil comme une application native
+- **Fonctionne hors-ligne** : Service Worker avec cache pour usage sans connexion
+
+## Aperçu de l'interface
+
+### Vue principale — Tableau des séances
+
+```
+┌───────────────────────────────────────────────────────────┐
+│  Rowing Log                                   [📊] [⚙️]  │
+├───────────────────────────────────────────────────────────┤
+│  12 séances                    [+ Nouvel entraînement]   │
+├───────────────────────────────────────────────────────────┤
+│  Date       │ Temps │ Dist │ Cad │ FCM │ FCMax │ Actions │
+│─────────────┼───────┼──────┼─────┼─────┼───────┼─────────│
+│  28/11/2026 │  20   │ 5000 │  18 │ 120 │  145  │ [✏️][🗑️]│
+│  27/11/2026 │  30   │ 7500 │  20 │ 125 │  158  │ [✏️][🗑️]│
+│  26/11/2026 │  20   │ 5200 │  18 │ 118 │  142  │ [✏️][🗑️]│
+└───────────────────────────────────────────────────────────┘
+```
+
+### Vue statistiques
+
+```
+┌───────────────────────────────────────┐
+│  Vue d'ensemble                       │
+│  ┌────────┐ ┌────────┐ ┌────────┐    │
+│  │   12   │ │ 72 km  │ │ 5h30   │    │
+│  │Séances │ │Dist.tot│ │Temps t.│    │
+│  └────────┘ └────────┘ └────────┘    │
+│  Records personnels                   │
+│  ┌──────────────┐ ┌──────────────┐   │
+│  │  8200 m      │ │  40 min      │   │
+│  │ Meilleure d. │ │ Plus long    │   │
+│  └──────────────┘ └──────────────┘   │
+│  Progression (30 derniers jours)      │
+│  📈 [graphique distance]             │
+└───────────────────────────────────────┘
+```
+
+## Installation sur iPhone / Android
+
+1. Ouvrez **Safari** (iPhone) ou **Chrome** (Android) et naviguez vers l'URL de l'application
+2. Tapez sur le bouton **Partager** (carré avec flèche vers le haut sur iOS)
+3. Sélectionnez **"Sur l'écran d'accueil"** (iOS) ou **"Installer l'application"** (Android)
+4. Nommez l'app "Rowing Log" et tapez **"Ajouter"**
+5. L'icône apparaît sur votre écran d'accueil
+
+> **Important** : Safari peut purger les données d'un site inactif après plusieurs semaines.
+> Pensez à exporter régulièrement vos données (voir section Export).
+
+> **Guide complet** : Voir `GUIDE_INSTALLATION_IPHONE.md` pour des instructions détaillées pas à pas,
+> incluant la mise en place sur GitHub Pages et les processus de mise à jour.
+
+## Installation locale (développement)
+
+```bash
+# Cloner ou copier le dossier rowing-log
+# Lancer un serveur HTTP local
+npx serve .
+# ou
+python -m http.server 8080
+```
+
+Ouvrir http://localhost:8080 dans un navigateur.
+
+## Utilisation
+
+### Ajouter une séance d'entraînement
+
+1. Cliquez sur le bouton **"+ Nouvel entraînement"** (ou **"+"** sur mobile)
+2. Une nouvelle ligne apparaît en haut du tableau avec les valeurs par défaut :
+
+| Champ | Par défaut | Plage | Description |
+|-------|-----------|-------|-------------|
+| **Date** | Aujourd'hui (JJ/MM/AAAA) | Toute date passée | Date de la séance |
+| **Temps** | 20 | 0-100 min | Durée de la séance |
+| **Distance** | *(à saisir)* | 1-9999 m | Distance parcourue (obligatoire) |
+| **Cadence** | 18 | 0-99 cpm | Coups par minute |
+| **FCM** | 120 | 0-999 bpm | Fréquence cardiaque moyenne |
+| **FCMax** | *(à saisir)* | 1-999 bpm | Fréquence cardiaque max (obligatoire) |
+
+3. Saisissez ou ajustez les valeurs
+4. Appuyez sur **Entrée** ou cliquez sur **✓** pour enregistrer
+5. Appuyez sur **Echap** ou cliquez sur **✕** pour annuler
+
+> La nouvelle séance s'insère entre l'en-tête des colonnes et la précédente session d'entraînement,
+> puis le tableau se réorganise par date décroissante.
+
+### Modifier une séance existante
+
+1. Cliquez sur l'icône **✏️** (crayon) sur la ligne à modifier
+2. La ligne devient éditable avec les valeurs actuelles
+3. Modifiez les valeurs souhaitées
+4. Validez avec **Entrée** ou **✓** / Annulez avec **Echap** ou **✕**
+
+### Supprimer une séance
+
+1. Cliquez sur l'icône **🗑️** (poubelle) sur la ligne à supprimer
+2. Confirmez la suppression dans la fenêtre de dialogue
+3. La séance est définitivement supprimée
+
+### Consulter les statistiques
+
+1. Cliquez sur l'icône **📊** (graphique) dans l'en-tête
+2. Les statistiques affichent :
+
+**Vue d'ensemble (9 métriques)** :
+- Nombre total de séances
+- Distance totale (en km)
+- Temps total (en heures et minutes)
+- Distance moyenne par séance
+- Temps moyen par séance
+- Vitesse moyenne (m/min)
+- Cadence moyenne
+- FCM moyenne
+- FCMax moyenne
+
+**Records personnels** :
+- Meilleure distance sur une séance
+- Plus longue séance
+
+**Graphique de progression** :
+- Courbe de la distance sur les 30 derniers jours
+- Affichage automatique dès 2 séances minimum
+
+### Exporter vos données
+
+**Pourquoi exporter ?**
+Le navigateur peut supprimer les données d'un site inactif. L'export est votre sauvegarde fiable.
+
+**Comment exporter ?**
+1. Cliquez sur l'icône **⚙️** (Paramètres) dans l'en-tête
+2. Choisissez le format d'export :
+
+| Format | Usage | Bouton |
+|--------|-------|--------|
+| **CSV** | Pour Excel / Google Sheets | "Exporter CSV" |
+| **Markdown** | Documentation avec stats + tableau | "Exporter Markdown" |
+| **JSON** | Sauvegarde complète pour restauration | "Exporter JSON" |
+
+#### Format CSV
+
+```csv
+Date,Temps (min),Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)
+28/11/2026,20,5000,18,120,145
+27/11/2026,30,7500,20,125,158
+```
+
+#### Format Markdown
+
+```markdown
+# Rowing Log - Export du 28/11/2026
+
+## Statistiques globales
+- **Total séances** : 12
+- **Distance totale** : 72.0 km
+- **Temps total** : 5h 30min
+...
+
+## Séances d'entraînement
+
+| Date | Temps (min) | Distance (m) | Cadence (cpm) | FCM (bpm) | FCMax (bpm) |
+|------|-------------|--------------|---------------|-----------|-------------|
+| 28/11/2026 | 20 | 5000 | 18 | 120 | 145 |
+```
+
+### Restaurer une sauvegarde
+
+**Quand utiliser ?**
+- Après une réinstallation de l'application
+- Si le navigateur a purgé vos données
+- Pour transférer vos données vers un autre appareil
+
+**Comment restaurer ?**
+1. ⚙️ Paramètres → **"Restaurer une sauvegarde"**
+2. Sélectionnez votre fichier `rowing-log-backup-*.json`
+3. Les séances sont importées et fusionnées avec les données existantes
+
+### Réinitialiser les données
+
+1. ⚙️ Paramètres → Administration → **"Tout supprimer"**
+2. Confirmez dans la fenêtre de dialogue
+3. Toutes les séances sont supprimées (action irréversible)
+
+> **Conseil** : Exportez toujours vos données en JSON avant une réinitialisation.
+
+## Validation des données
+
+L'application valide automatiquement chaque saisie :
+
+| Règle | Message d'erreur |
+|-------|------------------|
+| Date au format JJ/MM/AAAA | "Date invalide (format JJ/MM/AAAA)" |
+| Date pas dans le futur | "La date ne peut pas être dans le futur" |
+| Distance obligatoire (1-9999 m) | "Distance obligatoire (1-9999 mètres)" |
+| Temps entre 0 et 100 min | "Temps invalide (0-100 minutes)" |
+| Cadence entre 0 et 99 | "Cadence invalide (0-99)" |
+| FCMax obligatoire (1-999) | "FCMax obligatoire (1-999)" |
+| FCMax >= FCM | "La FCMax doit être supérieure ou égale à la FCM" |
+
+Les champs en erreur sont surlignés en rouge et un message toast indique le problème.
+
+## Structure du projet
+
+```
+rowing-log/
+├── index.html                    # Page principale HTML (3 vues : Liste, Stats, Paramètres)
+├── styles.css                    # Styles CSS responsive avec thème clair/sombre
+├── db.js                         # Module IndexedDB (CRUD séances + statistiques)
+├── app.js                        # Application principale (UI, validation, graphique)
+├── exporter.js                   # Générateur d'exports CSV / Markdown
+├── manifest.json                 # Manifest PWA (installation mobile)
+├── sw.js                         # Service Worker (cache offline)
+├── icons/                        # Icônes de l'application
+│   ├── icon-192.png              # Icône 192x192 pixels
+│   └── icon-512.png              # Icône 512x512 pixels
+├── README.md                     # Cette documentation
+└── GUIDE_INSTALLATION_IPHONE.md  # Guide d'installation et de mise à jour
+```
+
+## Architecture technique
+
+### Technologies
+
+- **HTML5 / CSS3** : responsive mobile-first avec variables CSS et safe-area iOS
+- **JavaScript ES6+** : vanilla, sans framework ni dépendance externe
+- **IndexedDB** : stockage local structuré et persistant
+- **Canvas API** : graphique de progression natif (sans librairie)
+- **Service Worker** : cache-first pour fonctionnement hors-ligne
+- **PWA** : manifest pour installation sur mobile
+
+### Schéma de la base de données (IndexedDB)
+
+**Store : `sessions`**
+
+| Champ | Type | Description |
+|-------|------|-------------|
+| `id` | UUID | Identifiant unique (clé primaire) |
+| `date` | ISO String | Date de la séance |
+| `temps` | Number | Durée en minutes |
+| `distance` | Number | Distance en mètres |
+| `cadence` | Number | Coups par minute |
+| `fcm` | Number | Fréquence cardiaque moyenne |
+| `fcmax` | Number | Fréquence cardiaque maximale |
+| `dateCrea` | ISO String | Date de création de l'entrée |
+| `dateModif` | ISO String | Date de dernière modification |
+
+**Index** : `date`, `dateCrea`
+
+### Modules JavaScript
+
+| Module | Responsabilité |
+|--------|---------------|
+| `db.js` | Couche d'accès aux données : init, CRUD, stats, import/export, réinitialisation |
+| `app.js` | Interface utilisateur : navigation, rendu tableau, saisie inline, validation, graphique canvas, toasts |
+| `exporter.js` | Génération des fichiers d'export CSV et Markdown avec statistiques |
+
+### Thème visuel
+
+**Mode clair** :
+| Élément | Couleur | Code |
+|---------|---------|------|
+| Primaire | Bleu sportif | `#0077b6` |
+| Secondaire | Cyan énergique | `#00b4d8` |
+| Accent | Bleu clair | `#48cae4` |
+| Succès | Vert aquatique | `#2a9d8f` |
+| Arrière-plan | Gris clair | `#f0f4f8` |
+
+**Mode sombre** (automatique via `prefers-color-scheme: dark`) :
+| Élément | Couleur | Code |
+|---------|---------|------|
+| Primaire | Cyan clair | `#48cae4` |
+| Secondaire | Bleu pastel | `#90e0ef` |
+| Arrière-plan | Bleu nuit | `#0d1117` |
+| Surface | Gris foncé | `#161b22` |
+
+## Données et confidentialité
+
+Toutes vos données restent 100% locales dans votre navigateur. Aucune information n'est
+envoyée à un serveur. Vous êtes propriétaire de vos données et pouvez les exporter à
+tout moment au format CSV, Markdown ou JSON.
+
+## Hébergement sur GitHub Pages
+
+L'application est conçue pour être hébergée gratuitement sur GitHub Pages.
+Consultez le fichier `GUIDE_INSTALLATION_IPHONE.md` pour les instructions complètes :
+- Création du compte GitHub
+- Publication de l'application
+- Installation sur iPhone/Android
+- Processus de mise à jour
+
+### Résumé rapide
+
+```bash
+# 1. Créer un dépôt GitHub "rowing-log"
+# 2. Uploader tous les fichiers
+# 3. Settings → Pages → Source: main / root
+# 4. URL : https://VOTRE-NOM.github.io/rowing-log/
+```
+
+## Mise à jour de l'application
+
+Voir `GUIDE_INSTALLATION_IPHONE.md` pour les instructions détaillées de mise à jour.
+
+**Résumé** :
+1. Remplacez les fichiers modifiés sur GitHub (ou localement)
+2. GitHub Pages se met à jour automatiquement en 1-2 minutes
+3. Sur mobile, rafraîchissez la page dans Safari/Chrome
+4. Si nécessaire, supprimez et réinstallez l'icône de l'écran d'accueil
+
+**Vos données ne sont PAS perdues** lors d'une mise à jour. Les séances sont stockées
+dans IndexedDB (votre navigateur), pas dans les fichiers de l'application.
+
+En cas de problème de cache sur Safari :
+1. Réglages → Safari → Avancé → Données de sites
+2. Supprimer les données github.io
+3. Réinstaller l'application depuis Safari
+
+## Historique des versions
+
+### Version 1.0 (Novembre 2026)
+- Version initiale
+- Tableau de saisie avec 6 colonnes (Date, Temps, Distance, Cadence, FCM, FCMax)
+- Saisie rapide en ligne avec valeurs par défaut
+- Modification et suppression de séances
+- Tableau de bord statistiques (9 métriques + records)
+- Graphique de progression sur 30 jours (Canvas natif)
+- Export CSV, Markdown et JSON
+- Import/restauration de sauvegarde JSON
+- Thème sport adaptatif clair/sombre
+- Configuration PWA complète (manifest + service worker)
+- Responsive mobile-first
+
+## Licence
+
+MIT License — Libre d'utilisation et de modification.
+
+---
+
+**Version** : 1.0
+**Application** : Rowing Log
+**Date** : Novembre 2026
