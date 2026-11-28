@@ -7,7 +7,8 @@ Enregistrez vos performances, suivez votre progression et exportez vos données.
 
 - **100% local** : aucune connexion serveur requise, toutes les données restent dans votre navigateur (IndexedDB)
 - **Saisie rapide en tableau** : ajout de séances directement en ligne avec valeurs par défaut
-- **6 colonnes ajustées** : Date, Temps, Distance, Cadence, FCM, FCMax
+- **7 colonnes ajustées** : Date, Temps, Tp Moy /500m, Distance, Cadence, FCM, FCMax
+- **Agrégation par date** : les séances de même date sont fusionnées dans les statistiques et le graphique
 - **Statistiques automatiques** : totaux, moyennes, records personnels, graphique de progression
 - **Export multi-format** : CSV (pour Excel/Google Sheets), Markdown (documentation), JSON (sauvegarde)
 - **Import / restauration** : réimportez une sauvegarde JSON pour récupérer toutes vos données
@@ -26,11 +27,11 @@ Enregistrez vos performances, suivez votre progression et exportez vos données.
 ├───────────────────────────────────────────────────────────┤
 │  12 séances                    [+ Nouvel entraînement]   │
 ├───────────────────────────────────────────────────────────┤
-│  Date       │ Temps │ Dist │ Cad │ FCM │ FCMax │ Actions │
-│─────────────┼───────┼──────┼─────┼─────┼───────┼─────────│
-│  28/11/2026 │  20   │ 5000 │  18 │ 120 │  145  │ [✏️][🗑️]│
-│  27/11/2026 │  30   │ 7500 │  20 │ 125 │  158  │ [✏️][🗑️]│
-│  26/11/2026 │  20   │ 5200 │  18 │ 118 │  142  │ [✏️][🗑️]│
+│  Date       │Temps│/500m│ Dist │ Cad │ FCM │FCMax│Actions │
+│─────────────┼─────┼─────┼──────┼─────┼─────┼─────┼────────│
+│  28/11/2026 │ 20  │2:15 │ 5000 │  18 │ 120 │ 145 │[✏️][🗑️]│
+│  27/11/2026 │ 30  │2:10 │ 7500 │  20 │ 125 │ 158 │[✏️][🗑️]│
+│  26/11/2026 │ 20  │2:20 │ 5200 │  18 │ 118 │ 142 │[✏️][🗑️]│
 └───────────────────────────────────────────────────────────┘
 ```
 
@@ -90,6 +91,7 @@ Ouvrir http://localhost:8080 dans un navigateur.
 |-------|-----------|-------|-------------|
 | **Date** | Aujourd'hui (JJ/MM/AAAA) | Toute date passée | Date de la séance |
 | **Temps** | 20 | 0-100 min | Durée de la séance |
+| **Tp Moy /500m** | *(vide)* | M:SS (ex: 2:15) | Temps moyen aux 500m (optionnel) |
 | **Distance** | *(à saisir)* | 1-9999 m | Distance parcourue (obligatoire) |
 | **Cadence** | 18 | 0-99 cpm | Coups par minute |
 | **FCM** | 120 | 0-999 bpm | Fréquence cardiaque moyenne |
@@ -120,16 +122,21 @@ Ouvrir http://localhost:8080 dans un navigateur.
 1. Cliquez sur l'icône **📊** (graphique) dans l'en-tête
 2. Les statistiques affichent :
 
-**Vue d'ensemble (9 métriques)** :
+**Vue d'ensemble (10 métriques)** :
 - Nombre total de séances
 - Distance totale (en km)
 - Temps total (en heures et minutes)
 - Distance moyenne par séance
 - Temps moyen par séance
+- Tp Moy /500m moyen
 - Vitesse moyenne (m/min)
 - Cadence moyenne
 - FCM moyenne
 - FCMax moyenne
+
+> **Agrégation par date** : Si plusieurs séances ont la même date (ex: 2 séances le 28/11),
+> elles sont fusionnées en un seul point dans le graphique de progression (distances additionnées,
+> métriques moyennées). Cela évite les doublons visuels dans les statistiques.
 
 **Records personnels** :
 - Meilleure distance sur une séance
@@ -157,9 +164,9 @@ Le navigateur peut supprimer les données d'un site inactif. L'export est votre 
 #### Format CSV
 
 ```csv
-Date,Temps (min),Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)
-28/11/2026,20,5000,18,120,145
-27/11/2026,30,7500,20,125,158
+Date,Temps (min),Tp Moy /500m,Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)
+28/11/2026,20,2:15,5000,18,120,145
+27/11/2026,30,2:10,7500,20,125,158
 ```
 
 #### Format Markdown
@@ -175,9 +182,9 @@ Date,Temps (min),Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)
 
 ## Séances d'entraînement
 
-| Date | Temps (min) | Distance (m) | Cadence (cpm) | FCM (bpm) | FCMax (bpm) |
-|------|-------------|--------------|---------------|-----------|-------------|
-| 28/11/2026 | 20 | 5000 | 18 | 120 | 145 |
+| Date | Temps (min) | Tp Moy /500m | Distance (m) | Cadence (cpm) | FCM (bpm) | FCMax (bpm) |
+|------|-------------|--------------|--------------|---------------|-----------|-------------|
+| 28/11/2026 | 20 | 2:15 | 5000 | 18 | 120 | 145 |
 ```
 
 ### Restaurer une sauvegarde
@@ -208,6 +215,7 @@ L'application valide automatiquement chaque saisie :
 |-------|------------------|
 | Date au format JJ/MM/AAAA | "Date invalide (format JJ/MM/AAAA)" |
 | Date pas dans le futur | "La date ne peut pas être dans le futur" |
+| Tp Moy /500m format M:SS (optionnel) | "Tp Moy /500m invalide (format M:SS)" |
 | Distance obligatoire (1-9999 m) | "Distance obligatoire (1-9999 mètres)" |
 | Temps entre 0 et 100 min | "Temps invalide (0-100 minutes)" |
 | Cadence entre 0 et 99 | "Cadence invalide (0-99)" |
@@ -254,6 +262,7 @@ rowing-log/
 | `id` | UUID | Identifiant unique (clé primaire) |
 | `date` | ISO String | Date de la séance |
 | `temps` | Number | Durée en minutes |
+| `tp500` | String | Temps moyen /500m au format "M:SS" |
 | `distance` | Number | Distance en mètres |
 | `cadence` | Number | Coups par minute |
 | `fcm` | Number | Fréquence cardiaque moyenne |
@@ -334,6 +343,17 @@ En cas de problème de cache sur Safari :
 
 ## Historique des versions
 
+### Version 1.1 (Novembre 2026)
+- **Nouvelle colonne "Tp Moy /500m"** : temps moyen aux 500 mètres au format M:SS, insérée entre Temps et Distance
+- **Agrégation par date** : les séances de même date sont fusionnées en un seul point dans le graphique et les statistiques (distances additionnées, cadence/FCM/FCMax/tp500 moyennées)
+- Tp Moy /500m moyen ajouté au tableau de bord statistiques
+- Export CSV et Markdown mis à jour avec la colonne Tp Moy /500m
+- Service Worker : cache incrémenté en v2
+
+**Fichiers modifiés** : `index.html`, `app.js`, `db.js`, `exporter.js`, `styles.css`, `sw.js`, `README.md`
+
+**Mise à jour** : Remplacez tous les fichiers listés ci-dessus sur GitHub. Voir `GUIDE_INSTALLATION_IPHONE.md` section "Mettre à jour l'application". Vos données existantes sont conservées et restent compatibles (le champ `tp500` est optionnel).
+
 ### Version 1.0 (Novembre 2026)
 - Version initiale
 - Tableau de saisie avec 6 colonnes (Date, Temps, Distance, Cadence, FCM, FCMax)
@@ -353,6 +373,6 @@ MIT License — Libre d'utilisation et de modification.
 
 ---
 
-**Version** : 1.0
+**Version** : 1.1
 **Application** : Rowing Log
 **Date** : Novembre 2026

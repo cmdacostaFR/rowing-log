@@ -55,11 +55,12 @@ const RowingExporter = (function() {
     async function exportCSV() {
         const sessions = await RowingDB.getAllSessions();
 
-        const header = 'Date,Temps (min),Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)';
+        const header = 'Date,Temps (min),Tp Moy /500m,Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)';
         const rows = sessions.map(s => {
             return [
                 formatDate(s.date),
                 s.temps || 0,
+                s.tp500 || '',
                 s.distance || 0,
                 s.cadence || 0,
                 s.fcm || 0,
@@ -91,20 +92,21 @@ const RowingExporter = (function() {
         md += `- **Cadence moyenne** : ${stats.cadenceMoyenne} cpm\n`;
         md += `- **FCM moyenne** : ${stats.fcmMoyenne} bpm\n`;
         md += `- **FCMax moyenne** : ${stats.fcmaxMoyenne} bpm\n`;
+        md += `- **Tp Moy /500m** : ${stats.tp500Moyenne || '-'}\n`;
         md += `- **Vitesse moyenne** : ${stats.vitesseMoyenne} m/min\n`;
         md += `- **Meilleure distance** : ${stats.meilleureDistance} m\n`;
         md += `- **Plus longue séance** : ${stats.meilleurTemps} min\n\n`;
 
         // Sessions table
         md += `## Séances d'entraînement\n\n`;
-        md += `| Date | Temps (min) | Distance (m) | Cadence (cpm) | FCM (bpm) | FCMax (bpm) |\n`;
-        md += `|------|-------------|--------------|---------------|-----------|-------------|\n`;
+        md += `| Date | Temps (min) | Tp Moy /500m | Distance (m) | Cadence (cpm) | FCM (bpm) | FCMax (bpm) |\n`;
+        md += `|------|-------------|--------------|--------------|---------------|-----------|-------------|\n`;
 
         sessions.forEach(s => {
-            md += `| ${formatDate(s.date)} | ${s.temps || 0} | ${s.distance || 0} | ${s.cadence || 0} | ${s.fcm || 0} | ${s.fcmax || 0} |\n`;
+            md += `| ${formatDate(s.date)} | ${s.temps || 0} | ${s.tp500 || '-'} | ${s.distance || 0} | ${s.cadence || 0} | ${s.fcm || 0} | ${s.fcmax || 0} |\n`;
         });
 
-        md += `\n---\n*Exporté depuis Rowing Log v1.0*\n`;
+        md += `\n---\n*Exporté depuis Rowing Log v1.1*\n`;
 
         const dateStr = new Date().toISOString().split('T')[0];
         downloadFile(md, `rowing-log-export-${dateStr}.md`, 'text/markdown;charset=utf-8;');

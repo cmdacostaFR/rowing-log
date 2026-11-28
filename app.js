@@ -153,6 +153,7 @@ const RowingApp = (function() {
             <tr data-id="${session.id}">
                 <td class="col-date">${escapeHtml(dateFormatted)}</td>
                 <td class="col-temps">${session.temps || ''}</td>
+                <td class="col-tp500">${escapeHtml(session.tp500 || '')}</td>
                 <td class="col-distance">${session.distance || ''}</td>
                 <td class="col-cadence">${session.cadence || ''}</td>
                 <td class="col-fcm">${session.fcm || ''}</td>
@@ -198,6 +199,9 @@ const RowingApp = (function() {
             </td>
             <td class="col-temps">
                 <input type="number" class="input-temps" id="new-temps" value="20" min="0" max="100" aria-label="Temps en minutes">
+            </td>
+            <td class="col-tp500">
+                <input type="text" class="input-tp500" id="new-tp500" maxlength="4" placeholder="M:SS" aria-label="Temps moyen /500m">
             </td>
             <td class="col-distance">
                 <input type="number" class="input-distance" id="new-distance" min="0" max="9999" placeholder="0000" aria-label="Distance en mètres">
@@ -253,12 +257,17 @@ const RowingApp = (function() {
         // Date input formatting
         const dateInput = document.getElementById('new-date');
         dateInput.addEventListener('input', handleDateInput);
+
+        // Tp500 input formatting
+        const tp500Input = document.getElementById('new-tp500');
+        tp500Input.addEventListener('input', handleTp500Input);
     }
 
     async function saveNewSession() {
         const data = {
             date: document.getElementById('new-date').value,
             temps: parseInt(document.getElementById('new-temps').value) || 0,
+            tp500: document.getElementById('new-tp500').value.trim(),
             distance: parseInt(document.getElementById('new-distance').value) || 0,
             cadence: parseInt(document.getElementById('new-cadence').value) || 0,
             fcm: parseInt(document.getElementById('new-fcm').value) || 0,
@@ -324,6 +333,9 @@ const RowingApp = (function() {
                 <td class="col-temps">
                     <input type="number" class="input-temps" id="edit-temps" value="${session.temps || 0}" min="0" max="100" aria-label="Temps">
                 </td>
+                <td class="col-tp500">
+                    <input type="text" class="input-tp500" id="edit-tp500" value="${escapeHtml(session.tp500 || '')}" maxlength="4" placeholder="M:SS" aria-label="Temps moyen /500m">
+                </td>
                 <td class="col-distance">
                     <input type="number" class="input-distance" id="edit-distance" value="${session.distance || ''}" min="0" max="9999" aria-label="Distance">
                 </td>
@@ -370,6 +382,10 @@ const RowingApp = (function() {
             const dateInput = document.getElementById('edit-date');
             dateInput.addEventListener('input', handleDateInput);
 
+            // Tp500 input formatting
+            const tp500Input = document.getElementById('edit-tp500');
+            tp500Input.addEventListener('input', handleTp500Input);
+
             // Focus distance
             document.getElementById('edit-distance').focus();
 
@@ -383,6 +399,7 @@ const RowingApp = (function() {
         const data = {
             date: document.getElementById('edit-date').value,
             temps: parseInt(document.getElementById('edit-temps').value) || 0,
+            tp500: document.getElementById('edit-tp500').value.trim(),
             distance: parseInt(document.getElementById('edit-distance').value) || 0,
             cadence: parseInt(document.getElementById('edit-cadence').value) || 0,
             fcm: parseInt(document.getElementById('edit-fcm').value) || 0,
@@ -401,6 +418,7 @@ const RowingApp = (function() {
             const session = await RowingDB.getSession(sessionId);
             session.date = parseDateInput(data.date);
             session.temps = data.temps;
+            session.tp500 = data.tp500;
             session.distance = data.distance;
             session.cadence = data.cadence;
             session.fcm = data.fcm;
@@ -468,6 +486,11 @@ const RowingApp = (function() {
             }
         }
 
+        // Tp500 validation (optional, format M:SS)
+        if (data.tp500 && !isValidTp500Format(data.tp500)) {
+            errors.push('Tp Moy /500m invalide (format M:SS, ex: 2:15)');
+        }
+
         // Distance validation (obligatoire)
         if (!data.distance || data.distance < 1 || data.distance > 9999) {
             errors.push('Distance obligatoire (1-9999 mètres)');
@@ -510,6 +533,10 @@ const RowingApp = (function() {
                 const el = document.getElementById(`${prefix}-date`);
                 if (el) el.classList.add('input-error');
             }
+            if (error.includes('Tp Moy') || error.includes('tp500')) {
+                const el = document.getElementById(`${prefix}-tp500`);
+                if (el) el.classList.add('input-error');
+            }
             if (error.includes('Distance')) {
                 const el = document.getElementById(`${prefix}-distance`);
                 if (el) el.classList.add('input-error');
@@ -546,6 +573,7 @@ const RowingApp = (function() {
             document.getElementById('stat-temps').textContent = formatTotalTime(stats.tempsTotalMin);
             document.getElementById('stat-dist-moy').textContent = `${stats.distanceMoyenne} m`;
             document.getElementById('stat-temps-moy').textContent = `${stats.tempsMoyen} min`;
+            document.getElementById('stat-tp500').textContent = stats.tp500Moyenne || '-';
             document.getElementById('stat-vitesse').textContent = `${stats.vitesseMoyenne} m/min`;
             document.getElementById('stat-cadence').textContent = stats.cadenceMoyenne;
             document.getElementById('stat-fcm').textContent = stats.fcmMoyenne;
@@ -553,8 +581,8 @@ const RowingApp = (function() {
             document.getElementById('stat-best-dist').textContent = `${stats.meilleureDistance} m`;
             document.getElementById('stat-best-temps').textContent = `${stats.meilleurTemps} min`;
 
-            // Render chart
-            renderProgressionChart(stats.sessions);
+            // Render chart using aggregated data (one point per date)
+            renderProgressionChart(stats.aggregated);
         } catch (error) {
             console.error('Error updating stats:', error);
         }
@@ -891,6 +919,30 @@ const RowingApp = (function() {
             value += '/';
         }
         e.target.value = value;
+    }
+
+    // ========================================
+    // TP500 UTILITIES
+    // ========================================
+
+    function handleTp500Input(e) {
+        let value = e.target.value.replace(/[^\d:]/g, '');
+        // Auto-add colon after first digit (M:SS)
+        if (value.length === 1 && !value.includes(':') && /^\d$/.test(value)) {
+            // Wait for next char
+        } else if (value.length === 2 && !value.includes(':')) {
+            value = value[0] + ':' + value[1];
+        }
+        e.target.value = value;
+    }
+
+    function isValidTp500Format(tp500) {
+        // Format M:SS where M is 0-9 and SS is 00-59
+        if (!tp500) return true; // optional field
+        const match = tp500.match(/^(\d):(\d{2})$/);
+        if (!match) return false;
+        const sec = parseInt(match[2], 10);
+        return sec >= 0 && sec <= 59;
     }
 
     // ========================================

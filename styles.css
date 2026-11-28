@@ -378,6 +378,7 @@ h3 { font-size: 1rem; }
 /* Column widths - adjusted to content */
 .col-date { min-width: 110px; }
 .col-temps { min-width: 60px; }
+.col-tp500 { min-width: 60px; }
 .col-distance { min-width: 70px; }
 .col-cadence { min-width: 60px; }
 .col-fcm { min-width: 55px; }
@@ -410,6 +411,10 @@ h3 { font-size: 1rem; }
 
 .sessions-table input.input-temps {
     width: 55px;
+}
+
+.sessions-table input.input-tp500 {
+    width: 50px;
 }
 
 .sessions-table input.input-distance {
