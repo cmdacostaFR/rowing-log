@@ -254,13 +254,18 @@ const RowingApp = (function() {
             });
         });
 
-        // Date input formatting
-        const dateInput = document.getElementById('new-date');
-        dateInput.addEventListener('input', handleDateInput);
+        // Date input: digits only with auto-slashes, select on focus
+        setupDateInput(document.getElementById('new-date'));
 
         // Tp500 input formatting
         const tp500Input = document.getElementById('new-tp500');
         tp500Input.addEventListener('input', handleTp500Input);
+        tp500Input.addEventListener('focus', () => tp500Input.select());
+
+        // All numeric inputs: select content on focus (don't erase default values)
+        newRow.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('focus', () => input.select());
+        });
     }
 
     async function saveNewSession() {
@@ -378,13 +383,18 @@ const RowingApp = (function() {
                 });
             });
 
-            // Date input formatting
-            const dateInput = document.getElementById('edit-date');
-            dateInput.addEventListener('input', handleDateInput);
+            // Date input: digits only with auto-slashes, select on focus
+            setupDateInput(document.getElementById('edit-date'));
 
             // Tp500 input formatting
             const tp500Input = document.getElementById('edit-tp500');
             tp500Input.addEventListener('input', handleTp500Input);
+            tp500Input.addEventListener('focus', () => tp500Input.select());
+
+            // All numeric inputs: select content on focus
+            tr.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('focus', () => input.select());
+            });
 
             // Focus distance
             document.getElementById('edit-distance').focus();
@@ -484,55 +494,45 @@ const RowingApp = (function() {
     function validateSessionData(data) {
         const errors = [];
 
-        // Date validation
-        if (!data.date || !isValidDateFormat(data.date)) {
-            errors.push('Date invalide (format JJ/MM/AAAA)');
-        } else {
-            const parsed = parseDateInput(data.date);
-            if (!parsed) {
-                errors.push('Date invalide');
+        // Date validation (seul champ vérifié : format valide si renseigné)
+        if (data.date) {
+            if (!isValidDateFormat(data.date)) {
+                errors.push('Date invalide (format JJ/MM/AAAA)');
             } else {
-                const dateObj = new Date(parsed);
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                tomorrow.setHours(0, 0, 0, 0);
-                if (dateObj >= tomorrow) {
-                    errors.push('La date ne peut pas être dans le futur');
+                const parsed = parseDateInput(data.date);
+                if (!parsed) {
+                    errors.push('Date invalide');
                 }
             }
         }
 
-        // Tp500 validation (optional, format M:SS)
+        // Tp500 validation (format M:SS si renseigné)
         if (data.tp500 && !isValidTp500Format(data.tp500)) {
             errors.push('Tp Moy /500m invalide (format M:SS, ex: 2:15)');
         }
 
-        // Distance validation (obligatoire)
-        if (!data.distance || data.distance < 1 || data.distance > 9999) {
-            errors.push('Distance obligatoire (1-9999 mètres)');
+        // Plage des valeurs numériques (uniquement si renseignées)
+        if (data.distance && (data.distance < 0 || data.distance > 9999)) {
+            errors.push('Distance invalide (0-9999 mètres)');
         }
 
-        // Temps validation
-        if (data.temps < 0 || data.temps > 100) {
+        if (data.temps && (data.temps < 0 || data.temps > 100)) {
             errors.push('Temps invalide (0-100 minutes)');
         }
 
-        // Cadence validation
-        if (data.cadence < 0 || data.cadence > 99) {
+        if (data.cadence && (data.cadence < 0 || data.cadence > 99)) {
             errors.push('Cadence invalide (0-99)');
         }
 
-        // FCM validation
-        if (data.fcm < 0 || data.fcm > 999) {
+        if (data.fcm && (data.fcm < 0 || data.fcm > 999)) {
             errors.push('FCM invalide (0-999)');
         }
 
-        // FCMax validation (obligatoire)
-        if (!data.fcmax || data.fcmax < 1 || data.fcmax > 999) {
-            errors.push('FCMax obligatoire (1-999)');
+        if (data.fcmax && (data.fcmax < 0 || data.fcmax > 999)) {
+            errors.push('FCMax invalide (0-999)');
         }
 
-        // FCMax >= FCM
+        // FCMax >= FCM (si les deux sont renseignés)
         if (data.fcm > 0 && data.fcmax > 0 && data.fcmax < data.fcm) {
             errors.push('La FCMax doit être supérieure ou égale à la FCM');
         }
@@ -927,14 +927,23 @@ const RowingApp = (function() {
     }
 
     function handleDateInput(e) {
-        let value = e.target.value.replace(/[^\d/]/g, '');
-        // Auto-add slashes
-        if (value.length === 2 && !value.includes('/')) {
-            value += '/';
-        } else if (value.length === 5 && value.split('/').length === 2) {
-            value += '/';
+        // Extract only digits from input
+        const digits = e.target.value.replace(/\D/g, '');
+        // Rebuild with fixed slashes: JJ/MM/AAAA
+        let formatted = '';
+        for (let i = 0; i < digits.length && i < 8; i++) {
+            if (i === 2 || i === 4) formatted += '/';
+            formatted += digits[i];
         }
-        e.target.value = value;
+        e.target.value = formatted;
+    }
+
+    /**
+     * Setup date input: on focus, select all; handle keydown for navigation
+     */
+    function setupDateInput(input) {
+        input.addEventListener('input', handleDateInput);
+        input.addEventListener('focus', () => input.select());
     }
 
     // ========================================

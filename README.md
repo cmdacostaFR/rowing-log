@@ -89,13 +89,22 @@ Ouvrir http://localhost:8080 dans un navigateur.
 
 | Champ | Par défaut | Plage | Description |
 |-------|-----------|-------|-------------|
-| **Date** | Aujourd'hui (JJ/MM/AAAA) | Toute date passée | Date de la séance |
+| **Date** | Aujourd'hui (JJ/MM/AAAA) | Toute date | Date de la séance. Saisie digits uniquement, les `/` s'insèrent automatiquement |
 | **Temps** | 20 | 0-100 min | Durée de la séance |
-| **Tp Moy /500m** | *(vide)* | M:SS (ex: 2:15) | Temps moyen aux 500m (optionnel) |
-| **Distance** | *(à saisir)* | 1-9999 m | Distance parcourue (obligatoire) |
+| **Tp Moy /500m** | *(vide)* | M:SS (ex: 2:15) | Temps moyen aux 500m |
+| **Distance** | *(vide)* | 0-9999 m | Distance parcourue |
 | **Cadence** | 18 | 0-99 cpm | Coups par minute |
 | **FCM** | 120 | 0-999 bpm | Fréquence cardiaque moyenne |
-| **FCMax** | *(à saisir)* | 1-999 bpm | Fréquence cardiaque max (obligatoire) |
+| **FCMax** | *(vide)* | 0-999 bpm | Fréquence cardiaque maximale |
+
+> **Aucun champ n'est obligatoire.** Tous les champs peuvent être laissés vides ou à zéro.
+> Les séances avec des données manquantes sont enregistrées normalement mais **ignorées
+> dans le calcul des statistiques** du dashboard (seules les séances complètes contribuent
+> aux moyennes correspondantes).
+>
+> **Saisie ergonomique** : lorsque vous cliquez dans un champ avec une valeur par défaut
+> (ex: Cadence=18), le contenu est automatiquement sélectionné. Tapez directement votre
+> nouvelle valeur sans avoir à effacer manuellement l'ancienne.
 
 3. Saisissez ou ajustez les valeurs
 4. Appuyez sur **Entrée** ou cliquez sur **✓** pour enregistrer
@@ -209,20 +218,24 @@ Date,Temps (min),Tp Moy /500m,Distance (m),Cadence (cpm),FCM (bpm),FCMax (bpm)
 
 ## Validation des données
 
-L'application valide automatiquement chaque saisie :
+Aucun champ n'est obligatoire. L'application valide uniquement le **format** des données saisies :
 
 | Règle | Message d'erreur |
 |-------|------------------|
-| Date au format JJ/MM/AAAA | "Date invalide (format JJ/MM/AAAA)" |
-| Date pas dans le futur | "La date ne peut pas être dans le futur" |
-| Tp Moy /500m format M:SS (optionnel) | "Tp Moy /500m invalide (format M:SS)" |
-| Distance obligatoire (1-9999 m) | "Distance obligatoire (1-9999 mètres)" |
-| Temps entre 0 et 100 min | "Temps invalide (0-100 minutes)" |
-| Cadence entre 0 et 99 | "Cadence invalide (0-99)" |
-| FCMax obligatoire (1-999) | "FCMax obligatoire (1-999)" |
-| FCMax >= FCM | "La FCMax doit être supérieure ou égale à la FCM" |
+| Date au format JJ/MM/AAAA (si renseignée) | "Date invalide (format JJ/MM/AAAA)" |
+| Tp Moy /500m au format M:SS (si renseigné) | "Tp Moy /500m invalide (format M:SS)" |
+| Distance entre 0 et 9999 m (si renseignée) | "Distance invalide (0-9999 mètres)" |
+| Temps entre 0 et 100 min (si renseigné) | "Temps invalide (0-100 minutes)" |
+| Cadence entre 0 et 99 (si renseignée) | "Cadence invalide (0-99)" |
+| FCM entre 0 et 999 (si renseignée) | "FCM invalide (0-999)" |
+| FCMax entre 0 et 999 (si renseignée) | "FCMax invalide (0-999)" |
+| FCMax >= FCM (si les deux sont renseignés) | "La FCMax doit être supérieure ou égale à la FCM" |
 
 Les champs en erreur sont surlignés en rouge et un message toast indique le problème.
+
+> **Dashboard** : seules les séances avec des données complètes sur un indicateur donné
+> contribuent à la moyenne correspondante. Par exemple, une séance sans FCM n'est pas
+> comptée dans la moyenne FCM.
 
 ## Structure du projet
 
@@ -346,6 +359,9 @@ En cas de problème de cache sur Safari :
 ### Version 1.1 (Novembre 2026)
 - **Nouvelle colonne "Tp Moy /500m"** : temps moyen aux 500 mètres au format M:SS, insérée entre Temps et Distance
 - **Agrégation par date** : les séances de même date sont fusionnées en un seul point dans le graphique et les statistiques (distances additionnées, cadence/FCM/FCMax/tp500 moyennées)
+- **Aucun champ obligatoire** : tous les champs peuvent être laissés vides ; les séances incomplètes sont ignorées dans les statistiques correspondantes
+- **Saisie date améliorée** : seuls les chiffres sont saisis, les `/` s'insèrent automatiquement
+- **Sélection au focus** : cliquer dans un champ numérique sélectionne la valeur existante (pas besoin d'effacer manuellement la valeur par défaut)
 - Tp Moy /500m moyen ajouté au tableau de bord statistiques
 - Export CSV et Markdown mis à jour avec la colonne Tp Moy /500m
 - Service Worker : cache incrémenté en v2
