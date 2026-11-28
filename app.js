@@ -177,8 +177,8 @@ const RowingApp = (function() {
     // ========================================
 
     function addNewSessionRow() {
-        // Cancel any existing edit first
-        cancelEdit();
+        // Cancel any existing edit/add without reloading
+        cleanupEditState();
 
         isAddingNew = true;
         const tbody = document.getElementById('sessions-body');
@@ -311,8 +311,8 @@ const RowingApp = (function() {
     // ========================================
 
     async function startEditRow(sessionId) {
-        // Cancel any existing edit
-        cancelEdit();
+        // Cancel any existing edit/add without reloading
+        cleanupEditState();
 
         editingRowId = sessionId;
 
@@ -434,9 +434,25 @@ const RowingApp = (function() {
         }
     }
 
-    async function cancelEdit() {
+    /**
+     * Clean up edit/add state without reloading the list.
+     * Used internally before starting a new add/edit.
+     */
+    function cleanupEditState() {
         editingRowId = null;
         isAddingNew = false;
+        // Remove any existing new row
+        const existingNewRow = document.getElementById('row-new');
+        if (existingNewRow) {
+            existingNewRow.remove();
+        }
+    }
+
+    /**
+     * Cancel the current edit/add and reload the full list.
+     */
+    async function cancelEdit() {
+        cleanupEditState();
         await loadSessionsList();
     }
 
