@@ -380,6 +380,76 @@ const RowingDB = (function() {
         });
     }
 
+    /**
+     * Compute stats for a subset of sessions (reusable for month/year/global)
+     */
+    function computeStatsForSubset(sessions) {
+        if (sessions.length === 0) {
+            return { total: 0, distanceTotale: 0, tempsTotalMin: 0, distanceMoyenne: 0, tempsMoyen: 0, cadenceMoyenne: 0, fcmMoyenne: 0, fcmaxMoyenne: 0, tp500Moyenne: '', vitesseMoyenne: 0, meilleureDistance: 0, meilleurTemps: 0 };
+        }
+        const total = sessions.length;
+        const distanceTotale = sessions.reduce((s, x) => s + (x.distance || 0), 0);
+        const tempsTotalMin = sessions.reduce((s, x) => s + (x.temps || 0), 0);
+        const wC = sessions.filter(x => x.cadence > 0);
+        const wF = sessions.filter(x => x.fcm > 0);
+        const wX = sessions.filter(x => x.fcmax > 0);
+        const wD = sessions.filter(x => x.distance > 0);
+        const wT = sessions.filter(x => x.temps > 0);
+        const wV = sessions.filter(x => x.distance > 0 && x.temps > 0);
+        const wP = sessions.filter(x => tp500ToSeconds(x.tp500) > 0);
+        return {
+            total,
+            distanceTotale,
+            tempsTotalMin,
+            distanceMoyenne: wD.length > 0 ? Math.round(distanceTotale / wD.length) : 0,
+            tempsMoyen: wT.length > 0 ? Math.round(tempsTotalMin / wT.length) : 0,
+            cadenceMoyenne: wC.length > 0 ? Math.round(wC.reduce((s, x) => s + x.cadence, 0) / wC.length) : 0,
+            fcmMoyenne: wF.length > 0 ? Math.round(wF.reduce((s, x) => s + x.fcm, 0) / wF.length) : 0,
+            fcmaxMoyenne: wX.length > 0 ? Math.round(wX.reduce((s, x) => s + x.fcmax, 0) / wX.length) : 0,
+            tp500Moyenne: wP.length > 0 ? secondsToTp500(wP.reduce((s, x) => s + tp500ToSeconds(x.tp500), 0) / wP.length) : '',
+            vitesseMoyenne: wV.length > 0 ? Math.round(wV.reduce((s, x) => s + (x.distance / x.temps), 0) / wV.length) : 0,
+            meilleureDistance: wD.length > 0 ? Math.max(...wD.map(x => x.distance)) : 0,
+            meilleurTemps: wT.length > 0 ? Math.max(...wT.map(x => x.temps)) : 0
+        };
+    }
+
+    /**
+     * Get monthly averages: one entry per month with averaged metrics.
+     * Returns array sorted chronologically: [{label, distance, fcm, tp500sec}, ...]
+     */
+    function getMonthlyAverages(sessions, metric) {
+        const map = {};
+        sessions.forEach(s => {
+            const d = new Date(s.date);
+            const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+            if (!map[key]) map[key] = { sum: 0, count: 0, label: `${d.getMonth()+1}/${d.getFullYear()}` };
+            const val = metric(s);
+            if (val > 0) { map[key].sum += val; map[key].count++; }
+        });
+        return Object.entries(map)
+            .sort(([a],[b]) => a.localeCompare(b))
+            .filter(([,v]) => v.count > 0)
+            .map(([,v]) => ({ label: v.label, value: Math.round(v.sum / v.count) }));
+    }
+
+    /**
+     * Get yearly averages: one entry per year with averaged metrics.
+     */
+    function getYearlyAverages(sessions, metric) {
+        const map = {};
+        sessions.forEach(s => {
+            const d = new Date(s.date);
+            const key = `${d.getFullYear()}`;
+            if (!map[key]) map[key] = { sum: 0, count: 0, label: key };
+            const val = metric(s);
+            if (val > 0) { map[key].sum += val; map[key].count++; }
+        });
+        return Object.entries(map)
+            .sort(([a],[b]) => a.localeCompare(b))
+            .filter(([,v]) => v.count > 0)
+            .map(([,v]) => ({ label: v.label, value: Math.round(v.sum / v.count) }));
+    }
+
     // Public API
     return {
         init,
@@ -390,6 +460,12 @@ const RowingDB = (function() {
         updateSession,
         deleteSession,
         getStats,
+        computeStatsForSubset,
+        aggregateByDate,
+        getMonthlyAverages,
+        getYearlyAverages,
+        tp500ToSeconds,
+        secondsToTp500,
         exportAllData,
         importSessions,
         clearAll

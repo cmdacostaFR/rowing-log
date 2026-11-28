@@ -129,31 +129,41 @@ Ouvrir http://localhost:8080 dans un navigateur.
 ### Consulter les statistiques
 
 1. Cliquez sur l'icône **📊** (graphique) dans l'en-tête
-2. Les statistiques affichent :
+2. Le dashboard affiche 3 vues d'ensemble, les records personnels et 9 graphiques de progression.
 
-**Vue d'ensemble (10 métriques)** :
-- Nombre total de séances
-- Distance totale (en km)
-- Temps total (en heures et minutes)
-- Distance moyenne par séance
-- Temps moyen par séance
-- Tp Moy /500m moyen
-- Vitesse moyenne (m/min)
-- Cadence moyenne
-- FCM moyenne
-- FCMax moyenne
+#### Vues d'ensemble (10 métriques chacune)
+
+| Vue | Périmètre | Exemple |
+|-----|-----------|---------|
+| **Vue mensuelle** | Mois en cours uniquement | Novembre 2026 |
+| **Vue annuelle** | Année en cours uniquement | Année 2026 |
+| **Vue globale** | Toutes les séances enregistrées | Depuis le début |
+
+Chaque vue affiche : Séances, Distance totale, Temps total, Distance moyenne, Temps moyen, Tp Moy /500m, Vitesse moyenne, Cadence moyenne, FCM moyenne, FCMax moyenne.
 
 > **Agrégation par date** : Si plusieurs séances ont la même date (ex: 2 séances le 28/11),
-> elles sont fusionnées en un seul point dans le graphique de progression (distances additionnées,
-> métriques moyennées). Cela évite les doublons visuels dans les statistiques.
+> elles sont fusionnées en un seul point dans les graphiques (distances additionnées,
+> métriques moyennées).
 
-**Records personnels** :
+**Records personnels** (globaux) :
 - Meilleure distance sur une séance
 - Plus longue séance
 
-**Graphique de progression** :
-- Courbe de la distance sur les 30 derniers jours
-- Affichage automatique dès 2 séances minimum
+#### Graphiques de progression (9 graphiques)
+
+| # | Graphique | Données | Points |
+|---|-----------|---------|--------|
+| 1 | **Distance - Mois** | Mois en cours | 1 point par séance |
+| 2 | **Distance - Année** | Année en cours | 1 point par mois (moyenne) |
+| 3 | **Distance - Globale** | Toutes les séances | 1 point par année (moyenne) |
+| 4 | **FCM - Mois** | Mois en cours | 1 point par séance |
+| 5 | **FCM - Année** | Année en cours | 1 point par mois (moyenne) |
+| 6 | **FCM - Globale** | Toutes les séances | 1 point par année (moyenne) |
+| 7 | **Tp Moy /500m - Mois** | Mois en cours | 1 point par séance |
+| 8 | **Tp Moy /500m - Année** | Année en cours | 1 point par mois (moyenne) |
+| 9 | **Tp Moy /500m - Globale** | Toutes les séances | 1 point par année (moyenne) |
+
+Chaque graphique nécessite au minimum 2 points de données pour s'afficher.
 
 ### Exporter vos données
 
@@ -356,6 +366,17 @@ En cas de problème de cache sur Safari :
 
 ## Historique des versions
 
+### Version 1.2 (Novembre 2026)
+- **Dashboard complet avec 3 vues d'ensemble** : mensuelle (mois en cours), annuelle (année en cours), globale (toutes séances)
+- **9 graphiques de progression** : Distance, FCM et Tp Moy /500m, chacun décliné en mois/année/global
+- Les graphiques mensuels affichent 1 point par séance, les annuels 1 point par mois (moyenne), les globaux 1 point par année (moyenne)
+- Records personnels affichés après la vue globale
+- Service Worker : cache incrémenté en v3
+
+**Fichiers modifiés** : `index.html`, `app.js`, `db.js`, `sw.js`, `README.md`
+
+**Mise à jour** : Remplacez les fichiers listés ci-dessus sur GitHub.
+
 ### Version 1.1 (Novembre 2026)
 
 **Nouvelles fonctionnalités** :
@@ -394,6 +415,6 @@ MIT License — Libre d'utilisation et de modification.
 
 ---
 
-**Version** : 1.1
+**Version** : 1.2
 **Application** : Rowing Log
 **Date** : Novembre 2026

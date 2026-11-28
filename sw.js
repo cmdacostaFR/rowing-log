@@ -3,7 +3,7 @@
  * Provides offline caching for the PWA
  */
 
-const CACHE_NAME = 'rowing-log-v2';
+const CACHE_NAME = 'rowing-log-v3';
 const ASSETS = [
     './',
     './index.html',

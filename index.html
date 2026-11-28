@@ -96,67 +96,89 @@
         <!-- Vue Statistiques -->
         <section id="view-stats" class="view hidden">
             <div class="stats-container">
-                <h2>Vue d'ensemble</h2>
-                <div class="stats-grid" id="stats-grid">
-                    <div class="stat-card stat-primary">
-                        <span class="stat-value" id="stat-total">0</span>
-                        <span class="stat-label">Séances</span>
-                    </div>
-                    <div class="stat-card stat-primary">
-                        <span class="stat-value" id="stat-distance">0 km</span>
-                        <span class="stat-label">Distance totale</span>
-                    </div>
-                    <div class="stat-card stat-primary">
-                        <span class="stat-value" id="stat-temps">0h 0min</span>
-                        <span class="stat-label">Temps total</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-dist-moy">0 m</span>
-                        <span class="stat-label">Distance moyenne</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-temps-moy">0 min</span>
-                        <span class="stat-label">Temps moyen</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-tp500">-</span>
-                        <span class="stat-label">Tp Moy /500m</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-vitesse">0 m/min</span>
-                        <span class="stat-label">Vitesse moyenne</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-cadence">0</span>
-                        <span class="stat-label">Cadence moyenne</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-fcm">0</span>
-                        <span class="stat-label">FCM moyenne</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="stat-fcmax">0</span>
-                        <span class="stat-label">FCMax moyenne</span>
-                    </div>
+
+                <!-- VUE D'ENSEMBLE 1 : Mois en cours -->
+                <h2 id="stats-month-title">Vue d'ensemble mensuelle</h2>
+                <div class="stats-grid" id="stats-grid-month">
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sm-total">0</span><span class="stat-label">Séances</span></div>
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sm-distance">0 km</span><span class="stat-label">Distance totale</span></div>
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sm-temps">0h 0min</span><span class="stat-label">Temps total</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-dist-moy">0 m</span><span class="stat-label">Distance moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-temps-moy">0 min</span><span class="stat-label">Temps moyen</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-tp500">-</span><span class="stat-label">Tp Moy /500m</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-vitesse">0 m/min</span><span class="stat-label">Vitesse moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-cadence">0</span><span class="stat-label">Cadence moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-fcm">0</span><span class="stat-label">FCM moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sm-fcmax">0</span><span class="stat-label">FCMax moyenne</span></div>
                 </div>
 
+                <!-- VUE D'ENSEMBLE 2 : Année en cours -->
+                <h2 id="stats-year-title">Vue d'ensemble annuelle</h2>
+                <div class="stats-grid" id="stats-grid-year">
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sy-total">0</span><span class="stat-label">Séances</span></div>
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sy-distance">0 km</span><span class="stat-label">Distance totale</span></div>
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sy-temps">0h 0min</span><span class="stat-label">Temps total</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-dist-moy">0 m</span><span class="stat-label">Distance moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-temps-moy">0 min</span><span class="stat-label">Temps moyen</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-tp500">-</span><span class="stat-label">Tp Moy /500m</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-vitesse">0 m/min</span><span class="stat-label">Vitesse moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-cadence">0</span><span class="stat-label">Cadence moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-fcm">0</span><span class="stat-label">FCM moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sy-fcmax">0</span><span class="stat-label">FCMax moyenne</span></div>
+                </div>
+
+                <!-- VUE D'ENSEMBLE 3 : Globale (toutes séances) -->
+                <h2>Vue d'ensemble globale</h2>
+                <div class="stats-grid" id="stats-grid-global">
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sg-total">0</span><span class="stat-label">Séances</span></div>
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sg-distance">0 km</span><span class="stat-label">Distance totale</span></div>
+                    <div class="stat-card stat-primary"><span class="stat-value" id="sg-temps">0h 0min</span><span class="stat-label">Temps total</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-dist-moy">0 m</span><span class="stat-label">Distance moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-temps-moy">0 min</span><span class="stat-label">Temps moyen</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-tp500">-</span><span class="stat-label">Tp Moy /500m</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-vitesse">0 m/min</span><span class="stat-label">Vitesse moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-cadence">0</span><span class="stat-label">Cadence moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-fcm">0</span><span class="stat-label">FCM moyenne</span></div>
+                    <div class="stat-card"><span class="stat-value" id="sg-fcmax">0</span><span class="stat-label">FCMax moyenne</span></div>
+                </div>
+
+                <!-- RECORDS PERSONNELS -->
                 <h2>Records personnels</h2>
                 <div class="records-grid">
-                    <div class="stat-card stat-record">
-                        <span class="stat-value" id="stat-best-dist">0 m</span>
-                        <span class="stat-label">Meilleure distance</span>
-                    </div>
-                    <div class="stat-card stat-record">
-                        <span class="stat-value" id="stat-best-temps">0 min</span>
-                        <span class="stat-label">Plus longue séance</span>
-                    </div>
+                    <div class="stat-card stat-record"><span class="stat-value" id="stat-best-dist">0 m</span><span class="stat-label">Meilleure distance</span></div>
+                    <div class="stat-card stat-record"><span class="stat-value" id="stat-best-temps">0 min</span><span class="stat-label">Plus longue séance</span></div>
                 </div>
 
-                <h2>Progression (30 derniers jours)</h2>
-                <div class="chart-placeholder" id="chart-container">
-                    <canvas id="chart-progression"></canvas>
-                    <p class="chart-empty hidden" id="chart-empty">Pas assez de données pour afficher le graphique</p>
-                </div>
+                <!-- PROGRESSIONS DISTANCE -->
+                <h2>Progression Distance - Mois en cours</h2>
+                <div class="chart-placeholder"><canvas id="chart-dist-month"></canvas><p class="chart-empty hidden" id="chart-dist-month-empty">Pas assez de données</p></div>
+
+                <h2>Progression Distance - Année en cours</h2>
+                <div class="chart-placeholder"><canvas id="chart-dist-year"></canvas><p class="chart-empty hidden" id="chart-dist-year-empty">Pas assez de données</p></div>
+
+                <h2>Progression Distance - Globale</h2>
+                <div class="chart-placeholder"><canvas id="chart-dist-global"></canvas><p class="chart-empty hidden" id="chart-dist-global-empty">Pas assez de données</p></div>
+
+                <!-- PROGRESSIONS FCM -->
+                <h2>Progression FCM - Mois en cours</h2>
+                <div class="chart-placeholder"><canvas id="chart-fcm-month"></canvas><p class="chart-empty hidden" id="chart-fcm-month-empty">Pas assez de données</p></div>
+
+                <h2>Progression FCM - Année en cours</h2>
+                <div class="chart-placeholder"><canvas id="chart-fcm-year"></canvas><p class="chart-empty hidden" id="chart-fcm-year-empty">Pas assez de données</p></div>
+
+                <h2>Progression FCM - Globale</h2>
+                <div class="chart-placeholder"><canvas id="chart-fcm-global"></canvas><p class="chart-empty hidden" id="chart-fcm-global-empty">Pas assez de données</p></div>
+
+                <!-- PROGRESSIONS TP MOY /500m -->
+                <h2>Progression Tp Moy /500m - Mois en cours</h2>
+                <div class="chart-placeholder"><canvas id="chart-tp500-month"></canvas><p class="chart-empty hidden" id="chart-tp500-month-empty">Pas assez de données</p></div>
+
+                <h2>Progression Tp Moy /500m - Année en cours</h2>
+                <div class="chart-placeholder"><canvas id="chart-tp500-year"></canvas><p class="chart-empty hidden" id="chart-tp500-year-empty">Pas assez de données</p></div>
+
+                <h2>Progression Tp Moy /500m - Globale</h2>
+                <div class="chart-placeholder"><canvas id="chart-tp500-global"></canvas><p class="chart-empty hidden" id="chart-tp500-global-empty">Pas assez de données</p></div>
+
             </div>
         </section>
 
@@ -214,7 +236,7 @@
                     <button class="btn-danger" id="btn-clear-all">Tout supprimer</button>
                 </div>
 
-                <p class="about-text">Rowing Log v1.1 — Application PWA de suivi d'entraînement de rameur. Toutes vos données restent 100% locales.</p>
+                <p class="about-text">Rowing Log v1.2 — Application PWA de suivi d'entraînement de rameur. Toutes vos données restent 100% locales.</p>
             </div>
         </section>
     </main>

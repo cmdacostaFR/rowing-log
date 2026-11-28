@@ -582,25 +582,102 @@ const RowingApp = (function() {
     // STATISTICS VIEW
     // ========================================
 
+    function fillStatsBlock(prefix, stats) {
+        document.getElementById(`${prefix}-total`).textContent = stats.total;
+        document.getElementById(`${prefix}-distance`).textContent = formatKm(stats.distanceTotale);
+        document.getElementById(`${prefix}-temps`).textContent = formatTotalTime(stats.tempsTotalMin);
+        document.getElementById(`${prefix}-dist-moy`).textContent = `${stats.distanceMoyenne} m`;
+        document.getElementById(`${prefix}-temps-moy`).textContent = `${stats.tempsMoyen} min`;
+        document.getElementById(`${prefix}-tp500`).textContent = stats.tp500Moyenne || '-';
+        document.getElementById(`${prefix}-vitesse`).textContent = `${stats.vitesseMoyenne} m/min`;
+        document.getElementById(`${prefix}-cadence`).textContent = stats.cadenceMoyenne;
+        document.getElementById(`${prefix}-fcm`).textContent = stats.fcmMoyenne;
+        document.getElementById(`${prefix}-fcmax`).textContent = stats.fcmaxMoyenne;
+    }
+
     async function updateStatsView() {
         try {
-            const stats = await RowingDB.getStats();
+            const allSessions = await RowingDB.getAllSessions();
+            const now = new Date();
+            const curMonth = now.getMonth();
+            const curYear = now.getFullYear();
 
-            document.getElementById('stat-total').textContent = stats.total;
-            document.getElementById('stat-distance').textContent = formatKm(stats.distanceTotale);
-            document.getElementById('stat-temps').textContent = formatTotalTime(stats.tempsTotalMin);
-            document.getElementById('stat-dist-moy').textContent = `${stats.distanceMoyenne} m`;
-            document.getElementById('stat-temps-moy').textContent = `${stats.tempsMoyen} min`;
-            document.getElementById('stat-tp500').textContent = stats.tp500Moyenne || '-';
-            document.getElementById('stat-vitesse').textContent = `${stats.vitesseMoyenne} m/min`;
-            document.getElementById('stat-cadence').textContent = stats.cadenceMoyenne;
-            document.getElementById('stat-fcm').textContent = stats.fcmMoyenne;
-            document.getElementById('stat-fcmax').textContent = stats.fcmaxMoyenne;
-            document.getElementById('stat-best-dist').textContent = `${stats.meilleureDistance} m`;
-            document.getElementById('stat-best-temps').textContent = `${stats.meilleurTemps} min`;
+            // Filter sessions by period
+            const monthSessions = allSessions.filter(s => {
+                const d = new Date(s.date);
+                return d.getMonth() === curMonth && d.getFullYear() === curYear;
+            });
+            const yearSessions = allSessions.filter(s => {
+                const d = new Date(s.date);
+                return d.getFullYear() === curYear;
+            });
 
-            // Render chart using aggregated data (one point per date)
-            renderProgressionChart(stats.aggregated);
+            // Compute stats for each period
+            const monthStats = RowingDB.computeStatsForSubset(monthSessions);
+            const yearStats = RowingDB.computeStatsForSubset(yearSessions);
+            const globalStats = RowingDB.computeStatsForSubset(allSessions);
+
+            // Month/year labels
+            const monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+            document.getElementById('stats-month-title').textContent = `Vue d'ensemble — ${monthNames[curMonth]} ${curYear}`;
+            document.getElementById('stats-year-title').textContent = `Vue d'ensemble — Année ${curYear}`;
+
+            // Fill stats blocks
+            fillStatsBlock('sm', monthStats);
+            fillStatsBlock('sy', yearStats);
+            fillStatsBlock('sg', globalStats);
+
+            // Records (global)
+            document.getElementById('stat-best-dist').textContent = `${globalStats.meilleureDistance} m`;
+            document.getElementById('stat-best-temps').textContent = `${globalStats.meilleurTemps} min`;
+
+            // Aggregate by date for month charts
+            const monthAgg = RowingDB.aggregateByDate(monthSessions).sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            // === PROGRESSION CHARTS ===
+
+            // 1. Distance - Mois : chaque séance du mois
+            renderChart('chart-dist-month', monthAgg.map(s => ({
+                label: new Date(s.date).getDate() + '/' + (new Date(s.date).getMonth()+1),
+                value: s.distance || 0
+            })), 'm');
+
+            // 2. Distance - Année : moyenne par mois
+            renderChart('chart-dist-year',
+                RowingDB.getMonthlyAverages(yearSessions, s => s.distance || 0), 'm');
+
+            // 3. Distance - Global : moyenne par année
+            renderChart('chart-dist-global',
+                RowingDB.getYearlyAverages(allSessions, s => s.distance || 0), 'm');
+
+            // 4. FCM - Mois : chaque séance du mois
+            renderChart('chart-fcm-month', monthAgg.filter(s => s.fcm > 0).map(s => ({
+                label: new Date(s.date).getDate() + '/' + (new Date(s.date).getMonth()+1),
+                value: s.fcm
+            })), 'bpm');
+
+            // 5. FCM - Année : moyenne par mois
+            renderChart('chart-fcm-year',
+                RowingDB.getMonthlyAverages(yearSessions, s => s.fcm || 0), 'bpm');
+
+            // 6. FCM - Global : moyenne par année
+            renderChart('chart-fcm-global',
+                RowingDB.getYearlyAverages(allSessions, s => s.fcm || 0), 'bpm');
+
+            // 7. Tp500 - Mois : chaque séance du mois
+            renderChart('chart-tp500-month', monthAgg.filter(s => RowingDB.tp500ToSeconds(s.tp500) > 0).map(s => ({
+                label: new Date(s.date).getDate() + '/' + (new Date(s.date).getMonth()+1),
+                value: RowingDB.tp500ToSeconds(s.tp500)
+            })), 'sec', true);
+
+            // 8. Tp500 - Année : moyenne par mois
+            renderChart('chart-tp500-year',
+                RowingDB.getMonthlyAverages(yearSessions, s => RowingDB.tp500ToSeconds(s.tp500)), 'sec', true);
+
+            // 9. Tp500 - Global : moyenne par année
+            renderChart('chart-tp500-global',
+                RowingDB.getYearlyAverages(allSessions, s => RowingDB.tp500ToSeconds(s.tp500)), 'sec', true);
+
         } catch (error) {
             console.error('Error updating stats:', error);
         }
@@ -608,46 +685,44 @@ const RowingApp = (function() {
 
     async function updateSettingsStats() {
         try {
-            const stats = await RowingDB.getStats();
-            document.getElementById('settings-stat-total').textContent = stats.total;
-            document.getElementById('settings-stat-distance').textContent = formatKm(stats.distanceTotale);
+            const allSessions = await RowingDB.getAllSessions();
+            const globalStats = RowingDB.computeStatsForSubset(allSessions);
+            document.getElementById('settings-stat-total').textContent = globalStats.total;
+            document.getElementById('settings-stat-distance').textContent = formatKm(globalStats.distanceTotale);
         } catch (error) {
             console.error('Error updating settings stats:', error);
         }
     }
 
     // ========================================
-    // CHART (Simple Canvas-based)
+    // GENERIC CHART RENDERER (Canvas)
     // ========================================
 
-    function renderProgressionChart(sessions) {
-        const canvas = document.getElementById('chart-progression');
-        const emptyMsg = document.getElementById('chart-empty');
-
+    /**
+     * Render a line chart on a canvas.
+     * @param {string} canvasId - The canvas element ID
+     * @param {Array<{label:string, value:number}>} data - Data points
+     * @param {string} unit - Unit label for Y axis ('m', 'bpm', 'sec')
+     * @param {boolean} isTp500 - If true, format Y labels as M:SS
+     */
+    function renderChart(canvasId, data, unit, isTp500 = false) {
+        const canvas = document.getElementById(canvasId);
+        const emptyMsg = document.getElementById(canvasId + '-empty');
         if (!canvas) return;
 
-        // Filter last 30 days
-        const now = new Date();
-        const thirtyDaysAgo = new Date(now);
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-        const recentSessions = sessions
-            .filter(s => new Date(s.date) >= thirtyDaysAgo)
-            .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-        if (recentSessions.length < 2) {
+        if (data.length < 2) {
             canvas.style.display = 'none';
-            emptyMsg.classList.remove('hidden');
+            if (emptyMsg) emptyMsg.classList.remove('hidden');
             return;
         }
 
         canvas.style.display = 'block';
-        emptyMsg.classList.add('hidden');
+        if (emptyMsg) emptyMsg.classList.add('hidden');
 
         const ctx = canvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.parentElement.getBoundingClientRect();
-        const width = rect.width - 32; // padding
+        const width = rect.width - 32;
         const height = 200;
 
         canvas.width = width * dpr;
@@ -655,25 +730,16 @@ const RowingApp = (function() {
         canvas.style.width = width + 'px';
         canvas.style.height = height + 'px';
         ctx.scale(dpr, dpr);
-
-        // Clear
         ctx.clearRect(0, 0, width, height);
 
-        // Data
-        const distances = recentSessions.map(s => s.distance || 0);
-        const dates = recentSessions.map(s => {
-            const d = new Date(s.date);
-            return `${d.getDate()}/${d.getMonth() + 1}`;
-        });
+        const values = data.map(d => d.value);
+        const labels = data.map(d => d.label);
+        const maxVal = Math.max(...values) * 1.1 || 1;
 
-        const maxDist = Math.max(...distances) * 1.1 || 1;
-        const minDist = 0;
-
-        const padding = { top: 20, right: 20, bottom: 35, left: 50 };
+        const padding = { top: 20, right: 20, bottom: 35, left: 55 };
         const plotW = width - padding.left - padding.right;
         const plotH = height - padding.top - padding.bottom;
 
-        // Colors
         const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const lineColor = isDark ? '#48cae4' : '#0077b6';
         const fillColor = isDark ? 'rgba(72, 202, 228, 0.15)' : 'rgba(0, 119, 182, 0.1)';
@@ -681,7 +747,7 @@ const RowingApp = (function() {
         const textColor = isDark ? '#8b949e' : '#457b9d';
         const dotColor = isDark ? '#90e0ef' : '#00b4d8';
 
-        // Grid lines
+        // Grid + Y labels
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 0.5;
         for (let i = 0; i <= 4; i++) {
@@ -691,21 +757,24 @@ const RowingApp = (function() {
             ctx.lineTo(width - padding.right, y);
             ctx.stroke();
 
-            // Y labels
-            const val = Math.round(maxDist - (maxDist / 4) * i);
+            const val = maxVal - (maxVal / 4) * i;
             ctx.fillStyle = textColor;
-            ctx.font = '11px sans-serif';
+            ctx.font = '10px sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(val + 'm', padding.left - 8, y + 4);
+            if (isTp500) {
+                ctx.fillText(RowingDB.secondsToTp500(Math.round(val)), padding.left - 6, y + 4);
+            } else {
+                ctx.fillText(Math.round(val) + (unit === 'bpm' ? '' : unit), padding.left - 6, y + 4);
+            }
         }
 
-        // Plot points
-        const points = distances.map((d, i) => ({
-            x: padding.left + (plotW / (distances.length - 1)) * i,
-            y: padding.top + plotH - (d / maxDist) * plotH
+        // Points
+        const points = values.map((v, i) => ({
+            x: padding.left + (plotW / (values.length - 1)) * i,
+            y: padding.top + plotH - (v / maxVal) * plotH
         }));
 
-        // Fill area
+        // Fill
         ctx.beginPath();
         ctx.moveTo(points[0].x, padding.top + plotH);
         points.forEach(p => ctx.lineTo(p.x, p.y));
@@ -738,9 +807,9 @@ const RowingApp = (function() {
         ctx.fillStyle = textColor;
         ctx.font = '10px sans-serif';
         ctx.textAlign = 'center';
-        const step = Math.max(1, Math.floor(dates.length / 6));
-        dates.forEach((label, i) => {
-            if (i % step === 0 || i === dates.length - 1) {
+        const step = Math.max(1, Math.floor(labels.length / 7));
+        labels.forEach((label, i) => {
+            if (i % step === 0 || i === labels.length - 1) {
                 ctx.fillText(label, points[i].x, height - 8);
             }
         });
